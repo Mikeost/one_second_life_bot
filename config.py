@@ -12,3 +12,9 @@ DB_PATH = DATA_DIR / "bot.db"
 
 VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
+
+ALLOWED_USERS: set[int] = {
+    int(uid.strip())
+    for uid in os.getenv("ALLOWED_USERS", "").split(",")
+    if uid.strip()
+}

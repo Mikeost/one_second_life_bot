@@ -18,6 +18,10 @@ from aiogram.types import (
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.client.telegram import TelegramAPIServer
 
+from typing import Any, Awaitable, Callable, Dict
+from aiogram import BaseMiddleware
+from aiogram.types import TelegramObject
+
 import config
 import database as db
 from scheduler import setup_scheduler
@@ -30,6 +34,25 @@ session = AiohttpSession(
 )
 bot = Bot(token=config.BOT_TOKEN, session=session)
 dp = Dispatcher()
+
+class WhitelistMiddleware(BaseMiddleware):
+    async def __call__(
+        self,
+        handler: Callable[[TelegramObject, Dict[str, Any]], Awaitable[Any]],
+        event: TelegramObject,
+        data: Dict[str, Any],
+    ) -> Any:
+        user = getattr(event, "from_user", None)
+        if user and user.id not in config.ALLOWED_USERS:
+            if isinstance(event, types.Message):
+                await event.answer("⛔ Доступ запрещён. Это приватный бот.")
+            elif isinstance(event, types.CallbackQuery):
+                await event.answer("⛔ Доступ запрещён.", show_alert=True)
+            return
+        return await handler(event, data)
+
+dp.message.outer_middleware(WhitelistMiddleware())
+dp.callback_query.outer_middleware(WhitelistMiddleware())
 
 class BotStates(StatesGroup):
     waiting_for_date = State()

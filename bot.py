@@ -62,6 +62,10 @@ async def ask_reminder_time(message: types.Message, state: FSMContext):
 
 @dp.message(BotStates.waiting_for_reminder_time)
 async def save_reminder(message: types.Message, state: FSMContext):
+    if not message.text:
+        await message.answer("Введи время текстом в формате `20:30`.", parse_mode="Markdown")
+        return
+
     text = message.text.strip()
     try:
         h, m = map(int, text.split(":"))
@@ -86,8 +90,11 @@ async def ask_date(message: types.Message, state:FSMContext):
     )
 @dp.message(BotStates.waiting_for_date)
 async def receive_date(message: types.Message, state: FSMContext):
+    if not message.text:
+        await message.answer("Сначала отправь дату текстом в формате ГГГГ-ММ-ДД (например, `2026-12-25`).", parse_mode="Markdown")
+        return
+
     text = message.text.strip()
-    today = date.today().isoformat()
     try:
         date.fromisoformat(text)
     except ValueError:

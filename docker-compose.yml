@@ -1,0 +1,29 @@
+services:
+  telegram-bot-api:
+    image: aiogram/telegram-bot-api:latest
+    restart: always
+    env_file:
+      - .env
+    entrypoint:
+      - telegram-bot-api
+      - --local
+      - --http-port=8081
+      - --dir=/tmp/telegram-bot-api
+    volumes:
+      - telegram-bot-api-data:/tmp/telegram-bot-api
+
+  bot:
+    build: .
+    restart: always
+    depends_on:
+      - telegram-bot-api
+    env_file:
+      - .env
+    environment:
+      - TZ=Europe/Berlin
+    volumes:
+      - ./data:/app/data
+      - telegram-bot-api-data:/tmp/telegram-bot-api
+
+volumes:
+  telegram-bot-api-data:

@@ -72,8 +72,7 @@ def main_menu() -> ReplyKeyboardMarkup:
 async def cmd_start(message: types.Message):
     await db.register_user(message.from_user.id)
     await message.answer(
-        "Привет! Я помогаю собрать твой фильм из 1-секундных роликов.\n\n"
-        "• Отправь видел или кружок - я обрежу его до 1 секунды и сохраню за сегодня.\n"
+        "• Отправь видео или кружок - я обрежу его до 1 секунды и сохраню за сегодня.\n"
         "• Используй меню ниже, чтобы добавить/заменить прошлую дату, настроить напоминание или смонтировать фильм.",
         reply_markup=main_menu(),
     )
@@ -111,7 +110,7 @@ async def ask_date(message: types.Message, state:FSMContext):
         f"Введи дату в формате ДД-ММ-ГГГГ (например, `{today}`):",
         parse_mode="Markdown",
     )
-    
+
 @dp.message(BotStates.waiting_for_date)
 async def receive_date(message: types.Message, state: FSMContext):
     if not message.text:

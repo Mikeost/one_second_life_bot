@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from aiogram import Bot, Dispatcher, F, types
@@ -106,25 +106,26 @@ async def save_reminder(message: types.Message, state: FSMContext):
 @dp.message(F.text == "📅 Добавить / заменить по дате")
 async def ask_date(message: types.Message, state:FSMContext):
     await state.set_state(BotStates.waiting_for_date)
-    today = date.today().isoformat()
+    today = datetime.strptime(text, "%d-%m-%Y").date()
     await message.answer(
-        f"Введи дату в формате ГГГГ-ММ-ДД (например, `{today}`):",
+        f"Введи дату в формате ДД-ММ-ГГГГ (например, `{today}`):",
         parse_mode="Markdown",
     )
+    
 @dp.message(BotStates.waiting_for_date)
 async def receive_date(message: types.Message, state: FSMContext):
     if not message.text:
-        await message.answer("Сначала отправь дату текстом в формате ГГГГ-ММ-ДД (например, `2026-12-25`).", parse_mode="Markdown")
+        await message.answer("Сначала отправь дату текстом в формате ДД-ММ-ГГГГ (например, `25-12-2026`).", parse_mode="Markdown")
         return
 
     text = message.text.strip()
     try:
-        date.fromisoformat(text)
+        parsed_date = datetime.strptime(text, "%d-%m-%Y").date()
     except ValueError:
-        await message.answer("Неверный формат даты. Нужно ГГГГ-ММ-ДД, например `2026-12-25`.", parse_mode="Markdown")
+        await message.answer("Неверный формат даты. Нужно ГГГГ-ММ-ДД, например `25-12-2026`.", parse_mode="Markdown")
         return
 
-    await state.update_data(target_date=text)
+    await state.update_data(target_date=parsed_date.isoformat())
     await state.set_state(BotStates.waititing_for_vido_for_date)
     await message.answer(f"Отлично! Теперь отправь видео или кружочек для даты {text}.")
 

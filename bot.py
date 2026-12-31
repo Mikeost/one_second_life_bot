@@ -106,7 +106,7 @@ async def save_reminder(message: types.Message, state: FSMContext):
 @dp.message(F.text == "📅 Добавить / заменить по дате")
 async def ask_date(message: types.Message, state:FSMContext):
     await state.set_state(BotStates.waiting_for_date)
-    today = datetime.strptime(text, "%d-%m-%Y").date()
+    today = date.today().strftime("%d-%m-%Y")
     await message.answer(
         f"Введи дату в формате ДД-ММ-ГГГГ (например, `{today}`):",
         parse_mode="Markdown",
